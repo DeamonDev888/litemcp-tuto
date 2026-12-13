@@ -69,10 +69,13 @@ CHAIN_HEAD = re.compile(r"^\s*ServerBuilder\b")
 # (`.field`, `.opt`, `.strict()`, `.default(…)`, `.min`…), qui se
 # compile dans le contexte d'un `Obj`, pas d'un builder.
 BUILDER_METHODS = {
-    "allow_origins", "annotate", "bind", "connection_ttl", "core",
-    "max_connections", "new", "output_schema", "prompt", "prompt_typed",
-    "read_timeout", "resource", "route", "tool", "tool_parse",
-    "tool_timeout", "tool_typed", "with_tool", "serve",
+    "allow_origins", "annotate", "bind", "connection_ttl", "core", "legacy",
+    "max_connections", "new", "output_schema", "prompt", "prompt_parse",
+    "prompt_typed", "read_timeout", "register", "resource",
+    "resource_mime_type", "resource_template_handler",
+    "resource_template_title", "route", "tool", "tool_parse",
+    "tool_result_parse", "tool_result_typed", "tool_timeout", "tool_typed",
+    "with_tool", "serve",
 }
 
 
@@ -195,6 +198,12 @@ def split_block(code: str) -> list[Chunk]:
             if at_top:
                 chunks.append(current)
                 current = None
+            continue
+
+        # Doc-comment (`/// ...`) : en Rust c'est un attribut `#[doc = "..."]`
+        # rattache a l'item qui suit (utilise par `#[tool]` sans `description`).
+        if not in_block and line.lstrip().startswith("///"):
+            pending_attrs.append(line)
             continue
 
         if not stripped:

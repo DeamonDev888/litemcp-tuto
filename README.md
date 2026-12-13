@@ -497,8 +497,8 @@ sur le fichier → **Ouvrir**.)
 > [github.com/DeamonDev888/mcp-control/releases](https://github.com/DeamonDev888/mcp-control/releases)
 >
 > Les liens ci-dessus pointent toujours vers la **dernière version publiée** —
-> ils ne se périment pas. Cette étape a été relue avec **MCP Control v0.8.7**
-> (23 novembre 2026).
+> ils ne se périment pas. Cette étape a été relue avec **MCP Control v0.8.10**
+> (26 novembre 2026).
 >
 > 🖥️ **Serveur sans écran ?** Chaque version fournit aussi un binaire en ligne
 > de commande : `mcp-control-cli-windows-x86_64.exe`,
@@ -949,7 +949,8 @@ ordinaire — plus de double déclaration schéma/struct :
 ```rust
 use litemcp::macros::tool;
 
-#[tool(name = "add", description = "Additionne deux entiers")]
+/// Additionne deux entiers
+#[tool(name = "add")]
 fn add(a: i64, b: i64) -> litemcp::ToolResult {
     Ok(serde_json::json!({ "somme": a + b }))
 }
@@ -957,14 +958,18 @@ fn add(a: i64, b: i64) -> litemcp::ToolResult {
 fn main() -> std::io::Result<()> {
     ServerBuilder::new("mon-premier-mcp", "0.1.0")
         .legacy(true)
-        .with_tool(register_add)   // la macro a généré register_add
+        .register(register_add)    // la macro a généré register_add (.with_tool marche aussi)
         .bind("127.0.0.1:23080")?
         .serve()
 }
 ```
 
-Types supportés : entiers, `f32`/`f64`, `bool`, `String`, `Option<T>`
-(champ optionnel), `Vec<T>`. Même principe pour `#[resource]` et `#[prompt]`
+Depuis la **0.12.2** (`litemcp-macros` 0.4.3), le doc-comment `///` sert
+automatiquement de `description` si l'attribut `description = "…"` est omis,
+`.register(…)` complète `.with_tool(…)`, et la visibilité du `register_<nom>`
+généré recopie celle de votre fonction. Types supportés : entiers,
+`f32`/`f64`, `bool`, `String`, `Option<T>` (champ optionnel), `Vec<T>`. Même
+principe pour `#[resource]` (avec `mime_type = "…"` optionnel) et `#[prompt]`
 (les deux autres registres MCP) — voir la section
 [Features Cargo du README de LiteMCP](https://github.com/DeamonDev888/litemcp#features-cargo).
 

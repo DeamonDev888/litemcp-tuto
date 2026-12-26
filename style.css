@@ -661,3 +661,14 @@ div[align="center"] img { border-radius: 4px; }
     background: transparent;
   }
 }
+
+/* ---------- Titres de partie (« # Partie 1 … ») ---------- */
+
+.page h1[id] {
+  scroll-margin-top: 4.6rem;
+  margin: 4rem 0 0.5rem;
+  color: var(--vert-vif);
+  font-size: 2rem;
+  line-height: 1.25;
+}
+.page h1[id] + h2, .page h1[id] + section > h2:first-child { margin-top: 1.5rem; }

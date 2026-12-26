@@ -236,7 +236,10 @@ def split_block(code: str) -> list[Chunk]:
                 current = None
             continue
 
-        if re.match(r"^(let|const|static)\s", stripped):
+        # `const` / `static` en colonne 0 : item global (visible des
+        # fonctions `#[tool]`), pas une instruction du `main`.
+        global_item = re.match(r"^(pub\s+)?(const|static)\s", line)
+        if not global_item and re.match(r"^(let|const|static)\s", stripped):
             current = Chunk("local", pending_attrs + [line])
             pending_attrs = []
             depth = new_depth

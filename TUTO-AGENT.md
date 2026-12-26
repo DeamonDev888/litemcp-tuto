@@ -15,10 +15,10 @@
 
 - [🪪 Ce que tu es, ce que tu as](#-ce-que-tu-es-ce-que-tu-as)
 - [🔌 Joindre le serveur](#-joindre-le-serveur)
-- [0️⃣ Règle zéro : découvrir avant d'appeler](#%EF%B8%8F%EF%B8%8F-r%C3%A8gle-z%C3%A9ro--d%C3%A9couvrir-avant-dappeler)
+- [0️⃣ Règle zéro : découvrir avant d'appeler](#règle-zéro--découvrir-avant-dappeler)
 - [🧰 Le catalogue des outils](#-le-catalogue-des-outils)
   - [`hello`](#hello) · [`analyze`](#analyze) · [`divide`](#divide) · [`counter`](#counter)
-- [⚠️ Les erreurs — protocole à suivre](#%EF%B8%8F-les-erreurs--protocole-%C3%A0-suivre)
+- [⚠️ Les erreurs — protocole à suivre](#les-erreurs--protocole-à-suivre)
 - [🤝 Ton contrat de comportement](#-ton-contrat-de-comportement)
 - [🎬 Scénario complet de référence](#-sc%C3%A9nario-complet-de-r%C3%A9f%C3%A9rence)
 - [📦 Comment l'humain te transmet ce document](#-comment-lhumain-te-transmet-ce-document)
@@ -107,7 +107,7 @@ Trois règles de survie :
   `404` : c'est le champ `error` (code + message) qui te dit quoi corriger,
   pas le statut.
 
-## 0️⃣ Règle zéro : découvrir avant d'appeler
+## Règle zéro : découvrir avant d'appeler
 
 **N'appelle jamais un outil que tu n'as pas découvert.** La découverte, c'est
 `tools/list` :
@@ -138,15 +138,15 @@ Interdictions absolues :
 * ❌ appeler « pour voir » avec des arguments au hasard.
 
 Le serveur repousse tout ça avant même d'exécuter (voir
-[Les erreurs](#%EF%B8%8F-les-erreurs--protocole-%C3%A0-suivre)) — autant ne
+[Les erreurs](#les-erreurs--protocole-à-suivre)) — autant ne
 pas déclencher l'erreur sciemment.
 
 ## 🧰 Le catalogue des outils
 
-Paramètres attendus par chaque outil. Les schémas publiés sont volontairement
-minimalistes : `analyze` publie un schéma strict ; les trois autres publient un
-objet **ouvert** (`{"type":"object"}`, sans propriétés) et leurs arguments sont
-décrits ici. Tu peux copier les appels tels quels et adapter les valeurs.
+Paramètres attendus par chaque outil. Chaque outil publie son schéma dans
+`tools/list` : noms, types et champs requis y figurent. Un type faux ou un champ
+requis absent est refusé (`-32602`) ; un champ inconnu est **ignoré en silence**,
+donc relis tes noms de champs. Tu peux copier les appels et adapter les valeurs.
 
 ### `hello`
 
@@ -154,7 +154,8 @@ décrits ici. Tu peux copier les appels tels quels et adapter les valeurs.
 **À utiliser quand** : l'humain demande une salutation, une démonstration, ou
 que tu veux vérifier que le serveur répond.
 
-Schéma : objet libre — `name` (chaîne, optionnel) ; absent **ou non-chaîne** → `monde`.
+Schéma : `name` (chaîne, **requis**). Absent ou d'un autre type → `-32602`. Si tu
+ne connais pas le nom, demande-le à l'humain.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"tools/call",
@@ -178,12 +179,12 @@ Réponse réelle — lis le résultat dans `structuredContent` :
 **À utiliser quand** : l'humain demande un compte de mots, la longueur d'un
 texte, le mot le plus long — pas pour autre chose.
 
-Schéma **strict** (les champs inconnus sont rejetés) :
+Schéma :
 
 | Champ | Type | Contraintes |
 |---|---|---|
-| `text` | chaîne | **requis**, 1 à 10 000 caractères |
-| `uppercase` | booléen | optionnel — **défaut `false`** (publié dans le schéma, injecté si absent) — ajoute `shout` (texte en majuscules) |
+| `text` | chaîne | **requis** |
+| `uppercase` | booléen | optionnel — `true` ajoute `shout` (texte en majuscules) |
 
 ```json
 {"jsonrpc":"2.0","id":2,"method":"tools/call",
@@ -200,14 +201,14 @@ Réponse :
 
 *(abrégée : `content` porte le même objet sous forme de texte.)*
 
-> 💡 `uppercase` est **optionnel** : tu peux l'omettre, le serveur injecte
-> `false`. Mais si tu l'envoies, il doit être un booléen.
+> 💡 `uppercase` est **optionnel** : tu peux l'omettre. Mais si tu l'envoies,
+> il doit être un booléen.
 
 ### `divide`
 
 **Description** : « Divise a par b (erreur si b vaut 0) »
 **À utiliser quand** : division exacte demandée. `a` et `b` sont des nombres
-(flottants acceptés).
+**requis** (flottants acceptés).
 
 ```json
 {"jsonrpc":"2.0","id":3,"method":"tools/call",
@@ -234,7 +235,7 @@ serveur — deux appels ne renvoient pas la même valeur (`1`, puis `2`, puis
 
 Réponse : `"structuredContent": {"count": 1}` puis `{"count": 2}`, etc.
 
-## ⚠️ Les erreurs — protocole à suivre
+## Les erreurs — protocole à suivre
 
 Cinq formes d'échec à connaître, cinq conduites. Applique-les à la lettre. Le
 transport peut aussi rendre `403`, `405`, `415`, `503`, `-32700` (JSON illisible)
@@ -255,8 +256,8 @@ problème d'argument mais la forme de la requête — voir
 
 ```json
 {"jsonrpc":"2.0","id":5,"error":{"code":-32602,
- "message":"Invalid arguments: `arguments.text`: must be at least 1 character(s)",
- "data":{"issues":["`arguments.text`: must be at least 1 character(s)"]}}}
+ "message":"Invalid arguments: `arguments.name` is required",
+ "data":{"issues":["`arguments.name` is required"]}}}
 ```
 
 **Conduite** : corrige les arguments **en fonction des `issues`** et réessaie.

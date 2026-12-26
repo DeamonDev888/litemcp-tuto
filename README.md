@@ -44,12 +44,18 @@
 
 ## C'est quoi, un serveur MCP ?
 
-Une IA comme Claude sait réfléchir et écrire, mais elle ne peut pas, toute
-seule, lire vos fichiers, interroger votre base de données ou lancer un calcul
-que vous avez programmé.
+Une IA comme Claude sait réfléchir et écrire, mais elle ne peut pas deviner,
+toute seule, **quels outils existent** chez vous, ni **comment s'en servir
+correctement**.
 
-Un **serveur MCP** est un petit programme qui lui donne ces capacités. Il
-propose une liste d'**outils**, et l'IA s'en sert quand elle en a besoin :
+Un **serveur MCP** est un petit programme qui le lui explique. Pour chaque
+**outil**, il annonce :
+
+- **son nom**, par exemple `analyze` ;
+- **à quoi il sert**, pour que l'IA sache quand le choisir ;
+- **ce qu'il faut lui donner**, pour que l'IA l'appelle de la bonne façon.
+
+L'IA lit cette liste, choisit l'outil adapté, et le serveur l'exécute pour elle :
 
 ```text
 Vous   : « Combien de mots dans ce texte ? »

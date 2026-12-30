@@ -4,7 +4,7 @@
   <p>Vous n'avez besoin de connaître ni MCP, ni Rust. Il suffit de savoir copier, coller et taper une commande.</p>
   <p>
     <img src="https://img.shields.io/badge/niveau-d%C3%A9butant-F9D34C?style=for-the-badge" alt="Niveau débutant">
-    <img src="https://img.shields.io/badge/Rust-1.85%2B-DEA584?style=for-the-badge&logo=rust" alt="Rust 1.85+">
+    <img src="https://img.shields.io/badge/Rust-1.88%2B-DEA584?style=for-the-badge&logo=rust" alt="Rust 1.88+">
     <a href="https://crates.io/crates/litemcp"><img src="https://img.shields.io/crates/v/litemcp?style=for-the-badge&label=LiteMCP&color=2ECC71" alt="Dernière version litemcp sur crates.io"></a>
   </p>
   <p>📖 <a href="https://deamondev888.github.io/litemcp-tuto/">Lire ce tuto sur le web</a> · 🤖 <a href="https://deamondev888.github.io/litemcp-tuto/agent.html">Le mode d'emploi à donner à votre IA</a> · ⭐ <a href="https://github.com/DeamonDev888/litemcp">Mettre une étoile à LiteMCP</a></p>
@@ -115,7 +115,7 @@ Il faut aussi un compilateur C : `xcode-select --install` sous macOS,
 cargo --version
 ```
 
-✅ **Vous devez voir** un numéro de version : `cargo 1.85.0 (ou plus récent)`.
+✅ **Vous devez voir** un numéro de version : `cargo 1.88.0 (ou plus récent)`.
 
 ---
 
@@ -155,7 +155,7 @@ numéros peuvent être plus précis, comme `0.12.7`) :
 
 ```toml
 [dependencies]
-litemcp = "0.12"
+litemcp = "0.13"
 serde_json = "1"
 ```
 
@@ -824,7 +824,7 @@ n'importe qui sur le réseau pourrait appeler vos outils. LiteMCP fournit le
 chiffrement et l'authentification, à activer dans `Cargo.toml` :
 
 ```toml
-litemcp = { version = "0.12", features = ["tls", "auth-sign"] }
+litemcp = { version = "0.13", features = ["tls", "auth-sign"] }
 ```
 
 La marche à suivre est dans la
